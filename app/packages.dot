@@ -1,0 +1,34 @@
+digraph "packages" {
+charset="utf-8"
+rankdir=BT
+"0" [label="agents", shape="box"];
+"1" [label="agents.advertisement", shape="box"];
+"2" [label="agents.alarm", shape="box"];
+"3" [label="agents.bleAgent", shape="box"];
+"4" [label="agents.bleCommunication", shape="box"];
+"5" [label="agents.bletools", shape="box"];
+"6" [label="agents.command", shape="box"];
+"7" [label="agents.configureDevice", shape="box"];
+"8" [label="agents.constants", shape="box"];
+"9" [label="agents.deviceManager", shape="box"];
+"10" [label="agents.deviceState", shape="box"];
+"11" [label="agents.logFormater", shape="box"];
+"12" [label="agents.reportAgent", shape="box"];
+"13" [label="agents.serverCommunication", shape="box"];
+"14" [label="agents.service", shape="box"];
+"15" [label="agents.userInterraction", shape="box"];
+"16" [label="agents.utils", shape="box"];
+"1" -> "5" [arrowhead="open", arrowtail="none"];
+"4" -> "1" [arrowhead="open", arrowtail="none"];
+"4" -> "14" [arrowhead="open", arrowtail="none"];
+"9" -> "2" [arrowhead="open", arrowtail="none"];
+"9" -> "3" [arrowhead="open", arrowtail="none"];
+"9" -> "8" [arrowhead="open", arrowtail="none"];
+"9" -> "10" [arrowhead="open", arrowtail="none"];
+"9" -> "11" [arrowhead="open", arrowtail="none"];
+"9" -> "13" [arrowhead="open", arrowtail="none"];
+"9" -> "15" [arrowhead="open", arrowtail="none"];
+"9" -> "16" [arrowhead="open", arrowtail="none"];
+"14" -> "5" [arrowhead="open", arrowtail="none"];
+"16" -> "8" [arrowhead="open", arrowtail="none"];
+}
