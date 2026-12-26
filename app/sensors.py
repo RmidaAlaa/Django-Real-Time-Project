@@ -83,7 +83,7 @@ class Sensors :
                 sensor, value = message.split(":")
                 sensor = sensor.upper()
                 
-                if sensor not in ["WATER", "TT1", "HT1", "TT2", "WL", "OTH1", 'OTH2'] :
+                if sensor not in ["LEVEL", "TT1", "HT1", "TT2", "WL", "OTH1", 'OTH2'] :
                     continue
                 self.alarmHandler.check_alarm(sensor, float(value)) 
                 #print(self.currentReadings)

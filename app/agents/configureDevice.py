@@ -1,6 +1,6 @@
 from ..models import (Device, AirFilter,
                       ParticuleFilter, Mineralizer, UvFilter,
-                      ResineFilter, waterGeneration)
+                      ResineFilter, productionTotal)
 from ..serializers import CreateSensorSerializer
 import logging
 
@@ -21,7 +21,7 @@ class initDevice:
     :param deviceType: A string representing the type of device.
     :type deviceType: str
     """
-    LIST_SENSORS = ["TT1", "TT2", "WL", "HT1", "WATER", "OTH1", "OTH2"]
+    LIST_SENSORS = ["TT1", "TT2", "WL", "HT1", "LEVEL", "OTH1", "OTH2"]
     def __init__(self, id: int, lte: bool, ble: bool, wifi: bool, deviceType: str) -> None:
         """
         Initializes the device by configuring its filters and sensors.
@@ -56,7 +56,7 @@ class initDevice:
         ParticuleFilter.objects.create(reliability=5000).save()
         Mineralizer.objects.create(reliability=5000).save()
         ResineFilter.objects.create(reliability=5000).save()
-        waterGeneration.objects.create().save()
+        productionTotal.objects.create().save()
 
     def __configure_device(self, id: int, lte: bool, ble: bool, wifi: bool, deviceType: str) -> None:
         """

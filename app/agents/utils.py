@@ -30,7 +30,7 @@ class deviceCalibration:
         '''
             function to calculate air temperature
             @params :
-                absolute_humidity : float , absolute humidity in g of water per kilogram of air
+                absolute_humidity : float , absolute humidity in g of moisture per kilogram of air
                 relative_humidity : float , relative humidity between 0 and 100
             @return Temperature in degrees celcius
         '''	      
@@ -48,7 +48,7 @@ class deviceCalibration:
 
         function to calculate air saturation temperature
         @params :
-            absolute_humidity : number , absolute humidity in g of water per kilogram of air
+            absolute_humidity : number , absolute humidity in g of moisture per kilogram of air
         @return Temperature in degrees celcius
         '''
         return deviceCalibration.get_temperature(absolute_humidity, 100)

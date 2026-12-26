@@ -19,8 +19,8 @@ def send_report():
             mail = EmailMessage(
                                     'DAILLY REPORT UNIT ' + device.deviceId,
                                     'In the attached files the dailly report for {}'.format(today),
-                                    'naruto.reports.kumulus@gmail.com',
-                                    ["tankmen@kumuluswater.com","imlaweh@kumuluswater.com"],
+                                    'reports@example.com',
+                                    ["operator@example.com","maintenance@example.com"],
                                 )
             mail.attach(today_file+".csv", f.read(), 'text/csv')
             mail.send()

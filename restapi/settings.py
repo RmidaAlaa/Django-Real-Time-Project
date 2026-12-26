@@ -77,7 +77,7 @@ REST_FRAMEWORK = {
     # 'DATETIME_FORMAT': "%d/%m/%Y %H:%M:%S",
 }
 CRONJOBS = [
-    ('00 11 * * *', 'app.daily_contjob.send_report', '>> /home/kumulusone/scheduled_job.log')
+    ('00 11 * * *', 'app.daily_contjob.send_report', '>> /home/pi/scheduled_job.log')
 ]
 TEMPLATES = [
     {

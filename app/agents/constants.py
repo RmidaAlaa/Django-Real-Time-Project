@@ -1,17 +1,17 @@
-# Water level to restart machine after full water level shutdown
-WATER_LEVEL_RESTART = 9
+# Liquid level to restart machine after full liquid level shutdown
+LIQUID_LEVEL_RESTART = 9
 
-# Maximum water capacity in a scale of 10
-MAX_WATER_LEVEL = 10
+# Maximum liquid capacity in a scale of 10
+MAX_LIQUID_LEVEL = 10
 
-# Minimum water level for water recycling duty 
-MINIMUM_WATER_TO_RECYCLE = 0
+# Minimum liquid level for liquid recycling duty 
+MINIMUM_LIQUID_TO_RECYCLE = 0
 
 # Maximum number of liters the tank can hold
 MAX_TANK_LITERS = 10  # in liters
 
-# Timeout to stop water service
-WATER_SERVICE_TIMEOUT = 600  # in seconds
+# Timeout to stop liquid service
+LIQUID_SERVICE_TIMEOUT = 600  # in seconds
 
 # Time between UV filter auto ignition
 UVFILTER_BETWEEN_AUTO_IGNITION = 600  # in seconds
@@ -34,16 +34,16 @@ COMPRESSOR_TIME_ON = 600
 # compressor time off in seconds
 COMPRESSOR_TIME_OFF = 120
 
-# Time between water recycling processes
-WATER_RECYCLING_PERIOD = 3600  # in seconds
+# Time between liquid recycling processes
+LIQUID_RECYCLING_PERIOD = 3600  # in seconds
 
-# Time to empty the water tank
+# Time to empty the liquid tank
 TANK_EMPTY_TIME = 60  # in seconds
 
-# Maximum water pressure for the system
-MAX_WATER_PRESSURE = 6  # in bar
+# Maximum liquid pressure for the system
+MAX_LIQUID_PRESSURE = 6  # in bar
 
-# Collector at minumum water
+# Collector at minumum liquid
 LOW_COLLECTOR = 1  # no unit
 
 # Maximum collector temperature for high performance

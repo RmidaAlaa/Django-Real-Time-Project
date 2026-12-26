@@ -60,7 +60,7 @@ class ScreenConsumer(WebsocketConsumer):
                                 }, default=str))
                             else :
                                 d.manual_pump = True
-                                d.start_water_service()
+                                d.start_liquid_service()
                                 self.send(text_data=json.dumps({
                                         'message': {"event": event,
                                                     "status": "Success",
@@ -105,7 +105,7 @@ class ScreenConsumer(WebsocketConsumer):
                                 }, default=str))
                             else :
                                 
-                                d.stop_water_service()
+                                d.stop_liquid_service()
                                 d.manual_pump = False
                                 self.send(text_data=json.dumps({
                                         'message': {"event": event,

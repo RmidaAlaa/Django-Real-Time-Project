@@ -47,7 +47,7 @@ class WebSocketClient:
     start():
         Starts the connection to the server and keeps the connection alive.
     """
-    def __init__(self, logger,server_url="ws://api.kumuluswater.com/ws/device_21/device/"):
+    def __init__(self, logger,server_url="ws://cloud.example.com/ws/device_21/device/"):
         """
         Initializes the WebSocketClient instance.
 
@@ -56,7 +56,7 @@ class WebSocketClient:
         logger : object
             The object to handle logging.
         server_url : str, optional
-            The URL of the server to connect to, by default "ws://api.kumuluswater.com/ws/device_21/device/".
+            The URL of the server to connect to, by default "ws://cloud.example.com/ws/device_21/device/".
         """
         self.server_url = server_url
         self.logger = logger

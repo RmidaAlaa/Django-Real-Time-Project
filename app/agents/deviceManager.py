@@ -5,7 +5,7 @@ import time
 from ..models import (Device, Expander, job, CompressorJob,
                       AirFilter, UvFilter, ParticuleFilter,
                       Mineralizer, ResineFilter,
-                      waterGeneration)
+                      productionTotal)
 from threading import Thread
 import json
 import _thread as thread
@@ -89,10 +89,10 @@ class DeviceManager:
         An instance of the `Expander` model.
     __AlarmSensor : AlarmSensor
         A private attribute representing the current alarm status of the device's sensors.
-    started_water : Optional[float]
-        A float indicating the time in seconds since the epoch when water was started on the device.
-    service_water_status : bool
-        A boolean flag indicating if the water service is on or off.
+    started_liquid : Optional[float]
+        A float indicating the time in seconds since the epoch when liquid was started on the device.
+    service_liquid_status : bool
+        A boolean flag indicating if the liquid service is on or off.
 
     Methods:
     --------
@@ -113,8 +113,8 @@ class DeviceManager:
             device (Device): The device object representing the device.
             expander (Expander): The expander object representing the device.
             __AlarmSensor (AlarmSensor): The current alarm sensor status of the device.
-            started_water (float): Timestamp of the last time the water flow started.
-            service_water_status (bool): Indicates whether the water service is running or not.
+            started_liquid (float): Timestamp of the last time the liquid flow started.
+            service_liquid_status (bool): Indicates whether the liquid service is running or not.
         """
         self.__connected = False
         self.__live = False
@@ -131,10 +131,10 @@ class DeviceManager:
         self.device = Device.objects.all()[0]
         self.expander = Expander.objects.all()[0]
         self.__AlarmSensor = AlarmSensor.isSAFE
-        self.started_water = None
-        self.service_water_status = False
+        self.started_liquid = None
+        self.service_liquid_status = False
         self.is_recycling_duty = False
-        self.starting_water_service = 0
+        self.starting_liquid_service = 0
         self.UV_auto_ignition_timer = 0
         self.UV_auto_stop_timer = 0
         self.autoIgnition = False
@@ -175,7 +175,7 @@ class DeviceManager:
 
         """
         if self.device.isLte or self.device.isWifi:
-            server_url = "ws://api.kumuluswater.com/ws/device_{}/device/".format(
+            server_url = "ws://cloud.example.com/ws/device_{}/device/".format(
                 self.device.deviceId)
             self.ws = WebSocketClient(logger, server_url)
             self.ws.on_message = self.on_message
@@ -285,7 +285,7 @@ class DeviceManager:
         """
         value = []
         d = self.device.get_device_status()
-        d["pump"] = self.service_water_status
+        d["pump"] = self.service_liquid_status
         data = {
             "sensors": self.sensors.currentReadings,
             "device": d
@@ -310,9 +310,9 @@ class DeviceManager:
         """
         value = bytes(value).decode('utf-8')
         if value=='WS':
-            self.start_water_service()
+            self.start_liquid_service()
         elif value=='ws':
-            self.stop_water_service()
+            self.stop_liquid_service()
         else:
             self.sensors.sendSerial(value)
 
@@ -472,7 +472,7 @@ class DeviceManager:
 
     def start_w1(self):
         """
-        Start water electric vanne 1.
+        Start electric valve 1.
 
         Args:
             None.
@@ -487,7 +487,7 @@ class DeviceManager:
 
     def stop_w1(self):
         """
-        Stop water electric vanne 1 .
+        Stop electric valve 1 .
 
         Args:
             None.
@@ -502,7 +502,7 @@ class DeviceManager:
 
     def start_w2(self):
         """
-        Stop water electric vanne 2.
+        Stop electric valve 2.
 
         Args:
             None.
@@ -517,7 +517,7 @@ class DeviceManager:
 
     def stop_w2(self):
         """
-        Stop water electric vanne 2.
+        Stop electric valve 2.
 
         Args:
             None.
@@ -532,7 +532,7 @@ class DeviceManager:
 
     def start_w3(self):
         """
-        start electric vanne 3.
+        start electric valve 3.
 
         Args:
             None.
@@ -547,7 +547,7 @@ class DeviceManager:
 
     def stop_w3(self):
         """
-        Stop electric vanne 3.
+        Stop electric valve 3.
 
         Args:
             None.
@@ -643,10 +643,10 @@ class DeviceManager:
         self.sensors.sendSerial(POWER_EVENTS["pump"].lower())
         self.device.stop_pump()
 
-    def start_water_service(self):
+    def start_liquid_service(self):
         """
-        Starts the water service by sending the appropriate commands to the sensors, 
-        and also updates the water service status and the amount of generated water.
+        Starts the liquid service by sending the appropriate commands to the sensors, 
+        and also updates the liquid service status and the amount of produced volume.
         
         Raises:
         - None.
@@ -654,17 +654,17 @@ class DeviceManager:
         Returns:
         - None.
         """
-        self.started_water = self.sensors.get_sensor_value("WL")
+        self.started_liquid = self.sensors.get_sensor_value("WL")
         self.start_uv2()
         time.sleep(0.1)
         self.start_w3()
-        self.starting_water_service = time.time()
-        self.service_water_status = True
+        self.starting_liquid_service = time.time()
+        self.service_liquid_status = True
 
-    def stop_water_service(self):
+    def stop_liquid_service(self):
         """
-        Stops the water service by sending the appropriate commands to the sensors, 
-        and also updates the water service status and the amount of generated water.
+        Stops the liquid service by sending the appropriate commands to the sensors, 
+        and also updates the liquid service status and the amount of produced volume.
         
         Raises:
         - None.
@@ -678,9 +678,9 @@ class DeviceManager:
             self.stop_uv2()
             logger.info("UV FILTER STOPPED !")
         else:
-            logger.info("WATER TREATMENT ONGOING ! UV FILTER NOT STOPPED !")
-        self.calculate_generated_water(self.started_water)
-        self.service_water_status = False
+            logger.info("LIQUID TREATMENT ONGOING ! UV FILTER NOT STOPPED !")
+        self.calculate_produced_volume(self.started_liquid)
+        self.service_liquid_status = False
 
     def working_process(self) -> None:
         """
@@ -791,7 +791,7 @@ class DeviceManager:
 
     def empty_tank(self) -> None:
         """
-        Drains the water tank by running the w2 pump until the water level sensor reads 0.
+        Drains the liquid tank by running the w2 pump until the liquid level sensor reads 0.
 
         Returns: 
             None
@@ -813,7 +813,7 @@ class DeviceManager:
     def empty_collector(self) -> None:
         """
         Empties the collector by starting the UV1 light, w1 pump, and main pump, then waiting until the collector is empty
-        or the water level sensor reads the maximum water pressure. Stops the pumps and UV1 light when complete.
+        or the liquid level sensor reads the maximum liquid pressure. Stops the pumps and UV1 light when complete.
 
         Returns:
             None
@@ -827,8 +827,8 @@ class DeviceManager:
         time.sleep(1)
         self.start_pump()
         time.sleep(1)
-        while (self.sensors.get_sensor_value("WATER") != LOW_COLLECTOR) and (self.sensors.get_sensor_value("WL") < MAX_WATER_PRESSURE):
-            # block the machine untill all water in collector is pumped or tank is full
+        while (self.sensors.get_sensor_value("LEVEL") != LOW_COLLECTOR) and (self.sensors.get_sensor_value("WL") < MAX_LIQUID_PRESSURE):
+            # block the machine untill all liquid in collector is pumped or tank is full
             pass
         self.stop_pump()
         time.sleep(1)
@@ -837,9 +837,9 @@ class DeviceManager:
         self.stop_uv1()
         time.sleep(1)
 
-    def water_recycling_duty(self) -> None:
+    def liquid_recycling_duty(self) -> None:
         """
-        Checks if the water level sensor reads above 1. If so, drains the tank and collector using the `empty_tank()` and
+        Checks if the liquid level sensor reads above 1. If so, drains the tank and collector using the `empty_tank()` and
         `empty_collector()` methods.
 
         Returns:
@@ -936,13 +936,13 @@ class DeviceManager:
         #     self.__AlarmStatus = AlarmStatus.isSAFE
         pass
 
-    def calculate_generated_water(self, started_water_pressure: float) -> None:
+    def calculate_produced_volume(self, started_liquid_pressure: float) -> None:
         """
-        Calculate the amount of water generated by the device based on the difference between the started water pressure
-        and the current water level sensor value. Update the water generation count accordingly.
+        Calculate the amount of volume produced by the device based on the difference between the started liquid pressure
+        and the current liquid level sensor value. Update the production count accordingly.
 
         Args:
-            started_water_pressure (float): The pressure of the water when the device started the water generation process.
+            started_liquid_pressure (float): The pressure of the liquid when the device started the production process.
 
         Raises:
             None.
@@ -950,9 +950,9 @@ class DeviceManager:
         Returns:
             None.
         """
-        water_litters = ((started_water_pressure -
+        liquid_litters = ((started_liquid_pressure -
                          self.sensors.get_sensor_value("WL")) / 100) * MAX_TANK_LITERS
-        waterGeneration.objects.all()[0].count(water_litters*100)
+        productionTotal.objects.all()[0].count(liquid_litters*100)
 
     def add_uv_working_hours(self, uv_index: int, start_time: float, end_time: float) -> None:
         """
@@ -974,13 +974,13 @@ class DeviceManager:
         uv.working += ((end_time - start_time) / 60)
         uv.save()
 
-    def add_recycling_working_litters(self, tank_water_perssure: float) -> None:
+    def add_recycling_working_litters(self, tank_liquid_perssure: float) -> None:
         """
-        Calculate the amount of water processed by the particle filter and resin filter based on the tank water pressure and
+        Calculate the amount of liquid processed by the particle filter and resin filter based on the tank liquid pressure and
         update their working hours count accordingly. Save the updated count to the database.
 
         Args:
-            tank_water_perssure (float): The current water pressure in the device tank.
+            tank_liquid_perssure (float): The current liquid pressure in the device tank.
 
         Raises:
             No exception is raised.
@@ -988,17 +988,17 @@ class DeviceManager:
         Returns:
             None.
         """
-        water_litters = (tank_water_perssure / 10) * MAX_TANK_LITERS
+        liquid_litters = (tank_liquid_perssure / 10) * MAX_TANK_LITERS
         partical_filter = ParticuleFilter.objects.last()
         resine = ResineFilter.objects.last()
-        partical_filter.working += water_litters
-        resine.working += water_litters
+        partical_filter.working += liquid_litters
+        resine.working += liquid_litters
         partical_filter.save()
         resine.save()
 
-    def stop_all_water(self):
+    def stop_all_liquid(self):
         """
-        Stops all the devices of the water treatment system.
+        Stops all the devices of the liquid treatment system.
         """
         self.stop_pump()
         time.sleep(0.1)
@@ -1015,14 +1015,14 @@ class DeviceManager:
         self.stop_w3()
         time.sleep(0.1)
 
-    def add_serving_working(self, water_pressure: float, start_time : float, end_time : float) -> None:
+    def add_serving_working(self, liquid_pressure: float, start_time : float, end_time : float) -> None:
         """
-        Adds the working hours for the mineralizer filter and UV filter, based on the amount of water served.
+        Adds the working hours for the mineralizer filter and UV filter, based on the amount of liquid served.
 
         Args:
-        - water_pressure (float): The water pressure at the start of the water serving process.
-        - start_time (datetime): The start time of the water serving process.
-        - end_time (datetime): The end time of the water serving process.
+        - liquid_pressure (float): The liquid pressure at the start of the liquid serving process.
+        - start_time (datetime): The start time of the liquid serving process.
+        - end_time (datetime): The end time of the liquid serving process.
 
         Raises:
         - ValueError: If the start time is after the end time.
@@ -1032,10 +1032,10 @@ class DeviceManager:
         """
         if start_time > end_time:
             raise ValueError("The start time must be before the end time.")
-        served_water = (
-            (water_pressure - self.sensors.get_sensor_value("WL"))/10) * MAX_TANK_LITERS
+        served_liquid = (
+            (liquid_pressure - self.sensors.get_sensor_value("WL"))/10) * MAX_TANK_LITERS
         Mineralizer_filter = MineralizerFilter.objects.last()
-        Mineralizer_filter += served_water
+        Mineralizer_filter += served_liquid
         Mineralizer.save()
         uv = UvFilter.objects.all()[2]
         uv.working += ((end_time - start)/60)
@@ -1090,7 +1090,7 @@ class DeviceManager:
         logger.info("SENSORS STARTED!")
         self.start_device()
         logger.info("DEVICE STARTED!")
-        self.stop_all_water()
+        self.stop_all_liquid()
         if self.has_filter_alarm():
             self.__machineStatus = Status.isCritical
             logger.critical(
@@ -1133,19 +1133,19 @@ class DeviceManager:
         notified = False
         stopped = False
         started_pump_job = 0
-        last_water = 0
-        self.starting_water_service = 0
+        last_liquid = 0
+        self.starting_liquid_service = 0
         check = time.time()
-        water_recycling_time = 0
+        liquid_recycling_time = 0
         self.frost_identified = False
         self.defrosting_now = False
         tank_emptying_starting_time = 0
         while True:
-            #To avoid the problem that the consummer forget to turn off Water Service the Kumulus, after WATER_SERVICE_TIMEOUT, stop the water service
-            #IF the time pass WATER_SERVICE_TIMEOUT, and the water service is activated, water service is automatically shut off
-            if ((time.time() - self.starting_water_service) > WATER_SERVICE_TIMEOUT) and self.service_water_status:
-                logger.info("WATER SERVICE TIMEOUT ! STOPPING WATER SERVICE !")
-                self.stop_water_service()
+            #To avoid the problem that the user forgets to turn off the dispensing service, after LIQUID_SERVICE_TIMEOUT, stop the liquid service
+            #IF the time pass LIQUID_SERVICE_TIMEOUT, and the liquid service is activated, liquid service is automatically shut off
+            if ((time.time() - self.starting_liquid_service) > LIQUID_SERVICE_TIMEOUT) and self.service_liquid_status:
+                logger.info("LIQUID SERVICE TIMEOUT ! STOPPING LIQUID SERVICE !")
+                self.stop_liquid_service()
             
             #This section is to avoid formation of biofilms inside the UV filters
             #Every UVFILTER_BETWEEN_AUTO_IGNITION seconds, all UV filters will turn ON for self cleaning
@@ -1157,13 +1157,13 @@ class DeviceManager:
                 self.autoIgnition = True
 
             #This section is to avoid formation of biofilms inside the UV filters
-            #Checking water service and pump status is to avoir interference with these processes
+            #Checking liquid service and pump status is to avoir interference with these processes
             #After auto ignition of the UV filters for self cleaning, UV filters are switched OFF after UVFILTER_AUTO_IGNITION_DURATION
             if ((time.time() - self.UV_auto_ignition_timer) > UVFILTER_AUTO_IGNITION_DURATION) and self.autoIgnition:
                 logger.info("UV FILTER AUTO STOP !")
                 if not self.device.pump:
                     self.stop_uv1()
-                if not self.service_water_status:
+                if not self.service_liquid_status:
                     self.stop_uv2()
                 self.UV_auto_stop_timer = time.time()
                 self.autoIgnition = False
@@ -1174,7 +1174,7 @@ class DeviceManager:
                 while self.__machineStatus == Status.isDiagnostic : #block all operation untill the machine is off diagnostic mode
                     pass
             elif self.__machineStatus == Status.isInitializing : 
-                self.stop_all_water()
+                self.stop_all_liquid()
                 self.init_device_parameters()
                 logger.debug("DEVICE INITIALIZED !")
                 logger.debug("OPENING FULL EXPANDER POSITION 0/15 !")
@@ -1190,16 +1190,16 @@ class DeviceManager:
                 notified = False
                 stopped = False
                 started_pump_job = 0
-                last_water = 0
+                last_liquid = 0
                 check = time.time()
-                water_recycling_time = 0
-            elif (time.time() - water_recycling_time > WATER_RECYCLING_PERIOD) and (self.sensors.get_sensor_value("WL") > 0) and not self.device.pump:
-                ##TODO AJOUTER AU DESSUS LA CONDITION DE NON BOISSON DE L'EAU AU LIEU DE L'ARRET DE LA BOISSON
-                logger.info("WATER RECYCLING DUTY TIME. STARTING WATER RECYCLING !")
+                liquid_recycling_time = 0
+            elif (time.time() - liquid_recycling_time > LIQUID_RECYCLING_PERIOD) and (self.sensors.get_sensor_value("WL") > 0) and not self.device.pump:
+                ##TODO: also block dispensing here instead of only stopping it
+                logger.info("LIQUID RECYCLING DUTY TIME. STARTING LIQUID RECYCLING !")
                 self.is_recycling_duty = True
                 logger.info("OPENING EV2 !")
                 self.start_w2()
-                water_recycling_time = time.time()
+                liquid_recycling_time = time.time()
                 tank_emptying_starting_time = time.time()
             else:
                 if(time.time() - tank_emptying_starting_time > TANK_EMPTY_TIME) and self.is_recycling_duty:
@@ -1214,15 +1214,15 @@ class DeviceManager:
                         logger.info("LEAVING THE PUMP DOING THE REST OF THE JOB !")
                         self.is_recycling_duty = False
                 if self.sensors.get_sensor_value("WL") is not None:
-                    if self.sensors.get_sensor_value("WL") > MAX_WATER_LEVEL and not self.is_recycling_duty:
+                    if self.sensors.get_sensor_value("WL") > MAX_LIQUID_LEVEL and not self.is_recycling_duty:
                         try:
                             self.stop_machine()
                             time.sleep(0.5)
                             if notified == False:
-                                logger.info("WATER LEVEL REACHED MAXIMUM ! STOPPING WATER PRODUCTION !")
+                                logger.info("LIQUID LEVEL REACHED MAXIMUM ! STOPPING LIQUID PRODUCTION !")
                                 self.stop_machine()
                                 time.sleep(0.5)
-                                logger.info("WATER PRODUCTION STOPPED !")
+                                logger.info("LIQUID PRODUCTION STOPPED !")
                                 self.stop_pump()
                                 time.sleep(0.5)
                                 logger.info("PUMP STOPPED !")
@@ -1234,8 +1234,8 @@ class DeviceManager:
                                 logger.info("UV FILTER UV1 STOPPED !")
                                 stopped = True
                                 logger.info("STOPPED WENT TRUE !")
-                                self.__machineStatus = Status.isFullWater
-                                logger.info("STATUS SWITHED TO FULLWATER !")
+                                self.__machineStatus = Status.isTankFull
+                                logger.info("STATUS SWITHED TO TANK FULL !")
                                 notified = True
                                 logger.info("NOTIFIED !")
                                 self.currentJob.end_job()
@@ -1246,8 +1246,8 @@ class DeviceManager:
                                 logger.info("COMPRESSOR JOB ENDED !")
                         except:
                             notified = True
-                    elif self.sensors.get_sensor_value("WL") < WATER_LEVEL_RESTART and self.__machineStatus == Status.isFullWater and not self.is_recycling_duty and not self.device.pump and (float(self.sensors.get_sensor_value("WL")) > 1): 
-                        logger.info("WATER LEVEL BELOW RESTART LEVEL ! RESTARTING WATER PRODUCTION !")
+                    elif self.sensors.get_sensor_value("WL") < LIQUID_LEVEL_RESTART and self.__machineStatus == Status.isTankFull and not self.is_recycling_duty and not self.device.pump and (float(self.sensors.get_sensor_value("WL")) > 1): 
+                        logger.info("LIQUID LEVEL BELOW RESTART LEVEL ! RESTARTING LIQUID PRODUCTION !")
                         self.start_machine()
                         self.currentJob = job()
                         self.currentJob.save()
@@ -1257,11 +1257,11 @@ class DeviceManager:
                         stopped = False
                         self.__machineStatus = Status.isRunning
                 if not self.manual_pump:
-                    if (self.sensors.get_sensor_value("WATER") == HIGH_COLLECTOR) and (self.__AlarmStatus != AlarmStatus.inValidPump) and not self.is_recycling_duty and (float(self.sensors.get_sensor_value("WL")) <= MAX_WATER_LEVEL):
+                    if (self.sensors.get_sensor_value("LEVEL") == HIGH_COLLECTOR) and (self.__AlarmStatus != AlarmStatus.inValidPump) and not self.is_recycling_duty and (float(self.sensors.get_sensor_value("WL")) <= MAX_LIQUID_LEVEL):
                         if not self.device.pump:
-                            logger.info("WATER LEVEL REACHED, STARTING PUMP JOB !")
-                            last_water = self.sensors.get_sensor_value("WL")
-                            logger.info("STOPPING WATER SERVICE, IF ANY !")
+                            logger.info("LIQUID LEVEL REACHED, STARTING PUMP JOB !")
+                            last_liquid = self.sensors.get_sensor_value("WL")
+                            logger.info("STOPPING LIQUID SERVICE, IF ANY !")
                             logger.info("CLOSING EV3 !")
                             self.stop_w3()
                             time.sleep(0.5)
@@ -1280,8 +1280,8 @@ class DeviceManager:
                             logger.info("PUMP JOB STARTED !")
                         else:
                             if ( time.time() - started_pump_job > PUMP_KOed_TIME):
-                                if (abs(last_water - float(self.sensors.get_sensor_value("WL"))) < 0.1 ):
-                                    logger.info("WATER CIRCUIT ISSUE ! STOPPING PUMP !")
+                                if (abs(last_liquid - float(self.sensors.get_sensor_value("WL"))) < 0.1 ):
+                                    logger.info("LIQUID CIRCUIT ISSUE ! STOPPING PUMP !")
                                     self.stop_pump()
                                     time.sleep(0.5)
                                     self.stop_w1()
@@ -1292,9 +1292,9 @@ class DeviceManager:
                                     self.__AlarmStatus = AlarmStatus.inValidPump
                                     self.__machineStatus = Status.isCritical
                                 else:
-                                    last_water = self.sensors.get_sensor_value("WL")
+                                    last_liquid = self.sensors.get_sensor_value("WL")
 
-                    elif (self.sensors.get_sensor_value("WATER") == HIGH_COLLECTOR and
+                    elif (self.sensors.get_sensor_value("LEVEL") == HIGH_COLLECTOR and
                           self.__AlarmStatus == AlarmStatus.inValidPump and
                           self.__machineStatus != Status.isCritical):
                         logger.info("STOPPING MACHINE DUE TO PUMP DEFECT !")
@@ -1307,16 +1307,16 @@ class DeviceManager:
                         self.stop_machine()
                         logger.info("STOPPING MACHINE DUE TO PUMP DEFECT !")
                         self.__machineStatus = Status.isCritical
-                    elif self.sensors.get_sensor_value("WATER") == LOW_COLLECTOR or (float(self.sensors.get_sensor_value("WL")) >= MAX_WATER_LEVEL):
+                    elif self.sensors.get_sensor_value("LEVEL") == LOW_COLLECTOR or (float(self.sensors.get_sensor_value("WL")) >= MAX_LIQUID_LEVEL):
                         if self.device.pump:
-                            logger.info("WATER LEVEL DOWN, STOPPING PUMP !")
+                            logger.info("LIQUID LEVEL DOWN, STOPPING PUMP !")
                             self.stop_pump()
                             time.sleep(0.5)
                             self.stop_w1()
                             time.sleep(0.5)
                             self.stop_uv1()
 
-                if self.device.status and not(stopped) and self.__machineStatus not in [Status.isFullWater,
+                if self.device.status and not(stopped) and self.__machineStatus not in [Status.isTankFull,
                                                                                         Status.isCritical,
                                                                                         Status.isStopped]:
                     self.__machineStatus = Status.isRunning

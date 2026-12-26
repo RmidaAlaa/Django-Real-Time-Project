@@ -1,18 +1,18 @@
-# Django Real-Time IoT Backend (KumulusOne)
+# Django Real-Time IoT Backend
 
-> On-device backend for the KumulusOne water-generation machine: a Django + Channels service on a Raspberry Pi CM4 that runs the machine's control loop, reads the STM32 sensor board over serial, and serves the local touchscreen, a BLE phone link and the cloud over WebSockets.
+> On-device backend for a connected industrial machine that processes and dispenses a liquid: a Django + Channels service on a Raspberry Pi CM4 that runs the machine's control loop, reads the STM32 sensor board over serial, and serves the local touchscreen, a BLE phone link and the cloud over WebSockets.
 
 ## What it does
 
-The machine has two controllers. An STM32 board ([FreeRtos_STM_Application](https://github.com/RmidaAlaa/FreeRtos_STM_Application)) reads the sensors and switches the relays. This Python service runs on the Linux host next to it and decides *what* the machine should do:
+The machine has two controllers. An STM32 board reads the sensors and switches the relays. This Python service runs on the Linux host next to it and decides *what* the machine should do:
 
-- **Control loop** (`DeviceManager.OnDuty`, background thread) – waits until the device is initialized, checks filters and the serial link, then runs the machine in `economic`, `productive` or `manual` mode: compressor regulation from the valve (`TT2`) and air temperatures, defrost cycles, water service and recycling, tank and collector emptying.
-- **Serial link to the STM32** (`app/sensors.py`) – finds `/dev/ttyACM*` or `/dev/ttyUSB*`, reads `KEY:value` lines at 9600 baud (`TT1`, `HT1`, `TT2`, `WL`, `WATER`, `OTH1`, `OTH2`), checks each value against alarm limits, and sends the STM32's single-character relay commands (for example `C`/`c` for the compressor, `P`/`p` for the pump). Readings are stored every 60 s.
+- **Control loop** (`DeviceManager.OnDuty`, background thread) – waits until the device is initialized, checks filters and the serial link, then runs the machine in `economic`, `productive` or `manual` mode: compressor regulation from the valve (`TT2`) and air temperatures, defrost cycles, dispensing and recycling, tank and collector emptying.
+- **Serial link to the STM32** (`app/sensors.py`) – finds `/dev/ttyACM*` or `/dev/ttyUSB*`, reads `KEY:value` lines at 9600 baud (`TT1`, `HT1`, `TT2`, `WL`, `LEVEL`, `OTH1`, `OTH2`), checks each value against alarm limits, and sends the STM32's single-character relay commands (for example `C`/`c` for the compressor, `P`/`p` for the pump). Readings are stored every 60 s.
 - **Local WebSockets** (Django Channels) for the machine's screen:
-  - `ws/command/` – power and water-service commands, replies with the device status
+  - `ws/command/` – power and dispensing commands, replies with the device status
   - `ws/sensor/` – pushes `TT1`, `HT1` and `WL` when they change
   - `ws/alarm/` – machine and sensor alarm status, `resetAlarm`
-- **Cloud WebSocket client** (`agents/serverCommunication.py`) – when LTE or Wi-Fi is enabled, connects to the company backend per device ID and handles remote events: power commands, live mode, diagnostic mode, `syncData` (uploads stored readings).
+- **Cloud WebSocket client** (`agents/serverCommunication.py`) – when LTE or Wi-Fi is enabled, connects to a cloud backend per device ID and handles remote events: power commands, live mode, diagnostic mode, `syncData` (uploads stored readings).
 - **BLE peripheral** (bluezero) – advertises a UART-style GATT service named after the device ID, so a phone can send commands and read values.
 - **REST endpoints** – device status, filter status, first-time device initialization.
 - **Maintenance tracking** – resin, air, particle and UV filters and the mineralizer, each with a usage counter and a `safe` / `warning` / `critical` status.
@@ -115,7 +115,7 @@ The control loop waits until the device is initialized with `POST /init_device/`
 ```
 ├── app/
 │   ├── agents/
-│   │   ├── deviceManager.py       # Control loop, modes, defrost, water service, cloud and BLE handlers
+│   │   ├── deviceManager.py       # Control loop, modes, defrost, dispensing, cloud and BLE handlers
 │   │   ├── serverCommunication.py # Cloud WebSocket client
 │   │   ├── bleAgent.py            # BLE UART service
 │   │   ├── alarm.py, deviceState.py

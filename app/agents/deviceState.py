@@ -8,7 +8,7 @@ class Status(Enum):
 
     Attributes:
         isRunning (str): Device is running.
-        isFullWater (str): Device has reached full water level.
+        isTankFull (str): Device has reached full liquid level.
         isAlarm (str): Device is in alarm state.
         isCritical (str): Device is in critical state.
         isOnPumpDuty (str): Device is on pump duty.
@@ -20,7 +20,7 @@ class Status(Enum):
         isStopped (str): Device is stopped.
     """
     isRunning = "Running"
-    isFullWater = "Full Water"
+    isTankFull = "Tank Full"
     isAlarm = "Alarm "
     isCritical = "Critical"
     isOnPumpDuty = "Pump Duty"
@@ -38,16 +38,16 @@ class AlarmSensor(Enum):
     Attributes:
         DHT (str): DHT sensor.
         AKS (str): AKS sensor.
-        WATER_LEVEL (str): Water level sensor.
-        WATER_PRESSURE (str): Water pressure sensor.
+        LIQUID_LEVEL (str): Liquid level sensor.
+        LIQUID_PRESSURE (str): Liquid pressure sensor.
         isSAFE (str): Device is safe.
         invalidSerialPort (str): Invalid serial port.
         inValidOTH (str): Invalid OTH.
     """
     DHT ="DHT"
     AKS = "AKS"
-    WATER_LEVEL = "Water Level"
-    WATER_PRESSURE = "Water Pressure"
+    LIQUID_LEVEL = "Liquid Level"
+    LIQUID_PRESSURE = "Liquid Pressure"
     isSAFE = "SAFE"
     invalidSerialPort = "Invalid Serial Port"
     inValidOTH = "Invalid OTH"

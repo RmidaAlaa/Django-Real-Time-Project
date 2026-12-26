@@ -18,16 +18,16 @@ class Sonor:
         while self.running_pump :
             self.CriticalSonor()
             
-    def fullWater(self):
-        self.running_full_water = True 
-        while self.running_full_water :
+    def fullTank(self):
+        self.running_full_tank = True 
+        while self.running_full_tank :
             GPIO.output(self.BUZZER_PIN, 1)
             time.sleep(1)
             GPIO.output(self.BUZZER_PIN, 0)
             time.sleep(1)
             
-    def stopAlarmWater(self):
-        self.running_full_water = False
+    def stopAlarmLiquid(self):
+        self.running_full_tank = False
     def stopAlarmPump(self):
         self.running_pump = False
     
