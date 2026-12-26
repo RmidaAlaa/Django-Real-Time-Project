@@ -4,7 +4,7 @@
 
 ## What it does
 
-The machine has two controllers. An STM32 board reads the sensors and switches the relays. This Python service runs on the Linux host next to it and decides *what* the machine should do:
+The machine has two controllers. An STM32 board ([FreeRtos_STM_Application](https://github.com/RmidaAlaa/FreeRtos_STM_Application)) reads the sensors and switches the relays. This Python service runs on the Linux host next to it and decides *what* the machine should do:
 
 - **Control loop** (`DeviceManager.OnDuty`, background thread) – waits until the device is initialized, checks filters and the serial link, then runs the machine in `economic`, `productive` or `manual` mode: compressor regulation from the valve (`TT2`) and air temperatures, defrost cycles, dispensing and recycling, tank and collector emptying.
 - **Serial link to the STM32** (`app/sensors.py`) – finds `/dev/ttyACM*` or `/dev/ttyUSB*`, reads `KEY:value` lines at 9600 baud (`TT1`, `HT1`, `TT2`, `WL`, `LEVEL`, `OTH1`, `OTH2`), checks each value against alarm limits, and sends the STM32's single-character relay commands (for example `C`/`c` for the compressor, `P`/`p` for the pump). Readings are stored every 60 s.
