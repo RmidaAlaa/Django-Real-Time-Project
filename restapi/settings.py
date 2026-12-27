@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 """
 Django settings for restapi project.
 

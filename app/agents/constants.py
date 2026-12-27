@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 # Liquid level to restart machine after full liquid level shutdown
 LIQUID_LEVEL_RESTART = 9
 

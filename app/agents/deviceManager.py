@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from .serverCommunication import WebSocketClient
 from ..sensors import Sensors
 from .alarm import AlarmHandler, SensorAlarmStatus

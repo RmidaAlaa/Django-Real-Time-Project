@@ -1,3 +1,4 @@
+# Adapted by Ala Rmida from the cputemp BLE GATT example by Douglas Otwell
 # Depricated version of bluetooth handler, keeping it for now , to be removed when new module is fully tested
 
 import dbus

@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 import websocket
 import _thread as thread
 import time

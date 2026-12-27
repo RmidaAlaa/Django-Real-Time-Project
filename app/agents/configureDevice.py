@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from ..models import (Device, AirFilter,
                       ParticuleFilter, Mineralizer, UvFilter,
                       ResineFilter, productionTotal)

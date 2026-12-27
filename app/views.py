@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from django.http import JsonResponse
 from .models import Device, AirFilter, UvFilter, ParticuleFilter
 from .serializers import AirFilterSerializer, ParticuleFilterSerializer, UvFilterSerializer

@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from enum import Enum
 
 # TODO fix this sh!t

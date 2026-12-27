@@ -1,3 +1,4 @@
+# Adapted by Ala Rmida from the cputemp BLE GATT example by Douglas Otwell
 import dbus
 import dbus.service
 

@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from gi.repository import GLib
 
 # Bluezero modules

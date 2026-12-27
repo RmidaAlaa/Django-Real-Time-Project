@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 from app.agents.reportAgent import reportAgent
 from django.core.mail import EmailMessage
 from app.models import Device

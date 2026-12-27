@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 import serial
 from .serializers import CreateSensorReadingsSerializer
 from time import time, sleep

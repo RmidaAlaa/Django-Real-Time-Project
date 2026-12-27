@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 import logging
 
 class CustomFormatter(logging.Formatter):
